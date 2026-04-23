@@ -1,0 +1,88 @@
+app: vjepa_2_1
+folder: ./logs/vjepa_pde_run_1e-4_T30
+data:
+  dataset_type: PDEDataset
+  datasets:
+  - /data/user/luutunghai@gmail.com/dataset/physics_informed_dataset/NavierStokes_V1e-4_N10000_T30/ns_V1e-4_N10000_T30.mat # /data/user/luutunghai@gmail.com/dataset/physics_informed_dataset/NavierStokes_V1e-5_N1200_T20/NavierStokes_V1e-5_N1200_T20.mat
+  batch_size: 16             
+  crop_size: 64               # PDE Native Resolution
+  patch_size: 4               # 64 / 4 = 16 patches per frame
+  dataset_fpcs:
+  - 30                        # t_in = 10 frames
+  tubelet_size: 2             # 10 / 2 = 5 temporal tokens
+  fps: 1                      # Irrelevant for PDE, but satisfies config
+  num_workers: 1
+  persistent_workers: true
+  pin_mem: true
+data_aug:
+  auto_augment: false
+  motion_shift: false
+  random_resize_aspect_ratio:
+  - 1.0                       # Keep at 1.0 to prevent stretching physics grids
+  - 1.0
+  random_resize_scale:
+  - 1.0                       # Keep at 1.0 to prevent interpolating physics grids
+  - 1.0
+  reprob: 0.0
+loss:
+  loss_exp: 1.0
+  predict_all: true
+  reg_coeff: 0.0
+  shift_by_n: 0
+  weight_distance_loss: true
+mask:
+- aspect_ratio:
+  - 0.75
+  - 1.5
+  full_complement: false
+  max_keep: null
+  max_temporal_keep: 1.0
+  num_blocks: 4
+  spatial_scale:
+  - 0.15
+  - 0.20
+  temporal_scale:
+  - 1.0
+  - 1.0
+meta:
+  dtype: float32             
+  eval_freq: 100
+  load_checkpoint: false
+  read_checkpoint: null
+  save_every_freq: 50
+  seed: 239
+  use_sdpa: false
+model:
+  has_cls_first: false
+  img_temporal_dim_size: null # Disabled, pure 3D video/PDE mode
+  interpolate_rope: true
+  is_causal: false
+  lambda_value_vid: 0.5
+  modality_embedding: false
+  model_name: vit_pde_small   # vit_pde_small, unet_small
+  n_registers: 0
+  n_registers_predictor: 0
+  normalize_predictor: false
+  pred_depth: 4
+  pred_embed_dim: 384         # Matches vit_pde_small output
+  pred_is_causal: false
+  pred_num_heads: 6
+  uniform_power: true
+  use_activation_checkpointing: false # Disabled for single GPU speed
+  use_mask_tokens: true
+  use_rope: false
+  zero_init_mask_tokens: true
+  padding: replicate
+optimization:
+  ema:
+  - 0.996
+  - 1.0
+  epochs: 30
+  final_lr: 0.00001
+  final_weight_decay: 0.04
+  ipe: 100                    # Iterations per epoch
+  ipe_scale: 1.0
+  lr: 0.0005
+  start_lr: 0.0001
+  warmup: 5
+  weight_decay: 0.04
